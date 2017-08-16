@@ -31,22 +31,22 @@ Interacting with game objects in a different client (RPCs)
 This is a more delicate procedure. and involves remote procedure calls. This implies that the client is connected to a network, and that both the gameobject that hosts the script and the game object it is trying to communicate with have associated NetworkView type components. The RPC works by using the NetworkView of the receiving game object to call the function based on its name (parsed by string). Input arguments can be sent.
 
 #Problems encountered using RPCs
-* * no return is supported.
+*no return is supported.
  	if a return value is necessary this can be achieved by implementing a secondary RPC in the initial sender gameobject, and calling it on the initial receiver RPC function
 
-* *  NetworkView type objects cannot be parsed as arguments in the RPC.
+*NetworkView type objects cannot be parsed as arguments in the RPC.
 This poses a problem,particularly on the scenario above because the initial sender cannot send its own NetworkView as the input, therefore the initial receiver must find a way to discover who sent him the RPC call. The easiest way is to send a NetworkViewID type object, and generate a NetworkView instance from there.
 
-* * RPC call is sent to wrong receivers.
+*RPC call is sent to wrong receivers.
 	In some occasions we have verified that although the RPC call is associated with a particular NetworkView, which is unique for each game object (even if in different clients), sometimes the RPC call is sent to other instances of the same type object. The solution is a verification of the NetworkView receiver, if it belongs to the client it has arrived at the correct receiver.
 
-# # Other implementation problems encountered:
-* * excessive bandwidth used
+#Other implementation problems encountered:
+*excessive bandwidth used
 	This was due to unnecessary RPC calls as well but mainly due to the sharing of the visualization of the leap motion hands throughout the players. The hands are created and destroyed dynamically several times a second, so this makes for a high traffic rate in the network. Therefore the client using the leap motion controller is the only one that visualize the hands.
-* * round timer synchronization.
+*round timer synchronization.
 	The method used for timer synchronization is not 100% accurate, since it is only synchronized once and relies on processor frequency for the countdown system. Since not all processors work at the same frequency, different execution environments can create a gap between player’s timers. This was implemented this way to reduce network traffic.
 	
-* * bullet’s direction
+*bullet’s direction
 	Several setbacks were encountered while developing the first person shooter system for the leap motion controller. The most significant one was the determination of the direction of the bullet. This was supposedly done by extracting the value of the tip of the index finger’s position, multiplying it by a constant (speed factor) and setting it as the velocity of the bullet.
 However since the finger was the bottom child in a hierarchy of several game objects the extracted value was only a relative value, and not the fingertips’ actual position. The solution to this was not perfectly accurate, but relatively works. The scaled value is extracted in a vector and is multiplied by the gameobject’s parents scale constants.
 
